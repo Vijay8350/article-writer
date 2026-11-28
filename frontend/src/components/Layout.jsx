@@ -9,7 +9,7 @@ import { getSettings, getUsage, adminGetUsers, adminGetUpgradeRequests } from '.
 import { useAuth } from '../context/AuthContext';
 import { ThemeSwitch, ThemeToggle } from './ThemeSwitch';
 import { BrandLogo } from './BrandLogo';
-import { isEmbedded, EMBEDDED_BASE, showInstagram, isInstagramPath } from '../lib/embedded';
+import { isEmbedded, showInstagram, isInstagramPath } from '../lib/embedded';
 
 // The app menu. `feature` ties an item to a plan feature: when the workspace's plan
 // doesn't include it, the item shows a lock and leads to Plan & usage instead.
@@ -133,7 +133,9 @@ export default function Layout() {
           {items.map((i) => {
             const locked = i.feature && features[i.feature] === false;
             const to = locked ? `/plan?locked=${i.feature}` : i.path;
-            return <a key={i.path} href={`${EMBEDDED_BASE}${to}`} rel={i.path === '/dashboard' ? 'home' : undefined}>{label(i)}</a>;
+            // A router Link (href still /shopify/...): App Bridge clicks it when the merchant
+            // picks the item in the admin menu, so the page changes without reloading the app.
+            return <Link key={i.path} to={to} rel={i.path === '/dashboard' ? 'home' : undefined}>{label(i)}</Link>;
           })}
         </ui-nav-menu>
         <main className="main-content">
