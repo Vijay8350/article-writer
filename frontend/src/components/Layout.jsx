@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom';
 import {
   Lock, LayoutDashboard, Dna, PenLine, FileText, CalendarClock, Rocket, Gauge, Shield, Settings, LogOut, Users,
@@ -12,14 +12,7 @@ import { BrandLogo } from './BrandLogo';
 import { isEmbedded, showInstagram, isInstagramPath } from '../lib/embedded';
 import { preloadAppPages } from '../pages/lazy';
 
-// Shown in the content area while a page's code downloads; the menu stays in place.
-function PageLoading() {
-  return (
-    <div style={{ minHeight: '60vh', display: 'grid', placeItems: 'center' }}>
-      <div className="spinner spinner-lg" />
-    </div>
-  );
-}
+import PageArea, { pageKey } from './PageArea';
 
 // The app menu. `feature` ties an item to a plan feature: when the workspace's plan
 // doesn't include it, the item shows a lock and leads to Plan & usage instead.
@@ -152,7 +145,7 @@ export default function Layout() {
           })}
         </ui-nav-menu>
         <main className="main-content">
-          <Suspense fallback={<PageLoading />}><Outlet context={{ connected, setConnected, storeName, setStoreName }} /></Suspense>
+          <PageArea resetKey={pageKey(pathname)}><Outlet context={{ connected, setConnected, storeName, setStoreName }} /></PageArea>
         </main>
       </div>
     );
@@ -271,7 +264,7 @@ export default function Layout() {
           </button>
           <Link to="/dashboard"><BrandLogo size={24} /></Link>
         </div>
-        <Suspense fallback={<PageLoading />}><Outlet context={{ connected, setConnected, storeName, setStoreName }} /></Suspense>
+        <PageArea resetKey={pageKey(pathname)}><Outlet context={{ connected, setConnected, storeName, setStoreName }} /></PageArea>
       </main>
     </div>
   );

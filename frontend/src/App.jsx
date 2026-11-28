@@ -1,11 +1,13 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
+import PageArea, { pageKey } from './components/PageArea';
 import { pages } from './pages/lazy';
 import { useAuth } from './context/AuthContext';
 import { showInstagram } from './lib/embedded';
 
-// Pages load on demand (pages/lazy.js); the app pages suspend inside Layout's own boundary.
+// Pages load on demand (pages/lazy.js). App pages load inside Layout's own PageArea, so the
+// menu stays; the outer one covers the public pages.
 const {
   Dashboard, BusinessDna, GenerateArticle, ExistingArticles, ScheduledPosts, Campaigns,
   InstagramAccounts, InstagramScheduler, InstagramProductImages, SeoAutomation, InstagramStudio,
@@ -51,9 +53,15 @@ function InstagramOnly({ children }) {
   return showInstagram() ? children : <Navigate to="/dashboard" replace />;
 }
 
+// The outer PageArea starts fresh per public page, but keeps one key for every app page so
+// Layout (menu, workspace data) isn't rebuilt on each menu click.
+const PUBLIC_PAGES = new Set(['', 'login', 'signup', 'terms', 'privacy', 'data-deletion', 'accept-invite']);
+
 export default function App() {
+  const { pathname } = useLocation();
+  const page = pageKey(pathname);
   return (
-    <Suspense fallback={<FullPageSpinner />}>
+    <PageArea resetKey={PUBLIC_PAGES.has(page) ? page : 'app'} minHeight="100vh">
     <Routes>
       {/* Public marketing + auth */}
       <Route path="/" element={<RootRoute />} />
@@ -93,6 +101,6 @@ export default function App() {
       {/* Anything else → landing for public, dashboard for authed */}
       <Route path="*" element={<RootRoute />} />
     </Routes>
-    </Suspense>
+    </PageArea>
   );
 }

@@ -33,6 +33,18 @@ const loaders = {
   AcceptInvite: () => import('./AcceptInvite'),
 };
 
+// A deploy replaces the chunk files, so a tab still running the old version can't fetch
+// a page it hasn't opened yet. Reload once to pick up the new version (not in a loop:
+// if it fails again within a minute, Layout's PageErrorBoundary shows a Reload button).
+window.addEventListener('vite:preloadError', (event) => {
+  let last = 0;
+  try { last = Number(sessionStorage.getItem('aw_chunk_reload')) || 0; } catch { /* storage off */ }
+  if (Date.now() - last < 60000) return;
+  try { sessionStorage.setItem('aw_chunk_reload', String(Date.now())); } catch { /* storage off */ }
+  event.preventDefault();
+  window.location.reload();
+});
+
 export const pages = Object.fromEntries(Object.entries(loaders).map(([name, load]) => [name, lazy(load)]));
 
 const APP_PAGES = ['Dashboard', 'BusinessDna', 'GenerateArticle', 'ExistingArticles', 'ScheduledPosts', 'Campaigns',
