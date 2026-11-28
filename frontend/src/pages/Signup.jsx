@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import AuthCard from '../components/AuthCard';
 import Seo from '../components/Seo';
+import '../styles/workspace.css'; // .pwd-field / .pwd-toggle
 import { getPublicPlans } from '../lib/api';
 
 

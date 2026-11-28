@@ -4,7 +4,6 @@ import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { Toaster } from 'react-hot-toast';
 import './index.css';
-import App from './App';
 import { AuthProvider } from './context/AuthContext';
 import { setToken, setActiveWorkspaceId } from './lib/api';
 import { startShopifySession, EMBEDDED_BASE } from './lib/embedded';
@@ -26,7 +25,8 @@ function Centered({ children }) {
 async function boot() {
   root.render(<Centered><div className="spinner spinner-lg" style={{ margin: '0 auto 16px' }} /><p style={{ color: 'var(--text-muted)' }}>Opening Glowquill…</p></Centered>);
   try {
-    const session = await startShopifySession();
+    // Sign in with Shopify while the app's code downloads, not after it.
+    const [session, { default: App }] = await Promise.all([startShopifySession(), import('./App')]);
     setToken(session.token);
     setActiveWorkspaceId(session.workspaceId);
     sessionStorage.removeItem('aw_embedded_reload');

@@ -130,6 +130,8 @@ pm2 save
 sudo cp /home/ubuntu/Article_Writer/deploy/nginx.conf /etc/nginx/sites-available/article-writer
 sudo ln -sf /etc/nginx/sites-available/article-writer /etc/nginx/sites-enabled/article-writer
 sudo rm -f /etc/nginx/sites-enabled/default
+# Compress JS/CSS/JSON/SVG (Ubuntu's default only compresses HTML)
+sudo cp /home/ubuntu/Article_Writer/deploy/nginx-gzip.conf /etc/nginx/conf.d/gzip.conf
 sudo nginx -t       # test config
 sudo systemctl reload nginx
 ```

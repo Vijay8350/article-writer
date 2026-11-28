@@ -1,35 +1,17 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
-import Dashboard from './pages/Dashboard';
-import BusinessDna from './pages/BusinessDna';
-import GenerateArticle from './pages/GenerateArticle';
-import ExistingArticles from './pages/ExistingArticles';
-import ScheduledPosts from './pages/ScheduledPosts';
-import Campaigns from './pages/Campaigns';
-import InstagramAccounts from './pages/InstagramAccounts';
-import InstagramScheduler from './pages/InstagramScheduler';
-import InstagramProductImages from './pages/InstagramProductImages';
-import SeoAutomation from './pages/SeoAutomation';
-import InstagramStudio from './pages/InstagramStudio';
-import InstagramCampaigns from './pages/InstagramCampaigns';
-import InstagramComments from './pages/InstagramComments';
-import InstagramInsights from './pages/InstagramInsights';
-import DataDeletion from './pages/DataDeletion';
-import PlanUsage from './pages/PlanUsage';
-import Admin from './pages/Admin';
-import Settings from './pages/Settings';
-import Workspaces from './pages/Workspaces';
-import Members from './pages/Members';
-import Account from './pages/Account';
-import AcceptInvite from './pages/AcceptInvite';
-import Landing from './pages/Landing';
-import Login from './pages/Login';
-import Signup from './pages/Signup';
-import Terms from './pages/Terms';
-import Privacy from './pages/Privacy';
+import { pages } from './pages/lazy';
 import { useAuth } from './context/AuthContext';
 import { showInstagram } from './lib/embedded';
+
+// Pages load on demand (pages/lazy.js); the app pages suspend inside Layout's own boundary.
+const {
+  Dashboard, BusinessDna, GenerateArticle, ExistingArticles, ScheduledPosts, Campaigns,
+  InstagramAccounts, InstagramScheduler, InstagramProductImages, SeoAutomation, InstagramStudio,
+  InstagramCampaigns, InstagramComments, InstagramInsights, DataDeletion, PlanUsage, Admin, Settings,
+  Workspaces, Members, Account, AcceptInvite, Landing, Login, Signup, Terms, Privacy,
+} = pages;
 
 function FullPageSpinner() {
   return (
@@ -71,6 +53,7 @@ function InstagramOnly({ children }) {
 
 export default function App() {
   return (
+    <Suspense fallback={<FullPageSpinner />}>
     <Routes>
       {/* Public marketing + auth */}
       <Route path="/" element={<RootRoute />} />
@@ -110,5 +93,6 @@ export default function App() {
       {/* Anything else → landing for public, dashboard for authed */}
       <Route path="*" element={<RootRoute />} />
     </Routes>
+    </Suspense>
   );
 }

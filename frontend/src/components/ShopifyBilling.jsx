@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { getShopifyBilling, shopifySubscribe, shopifySyncBilling } from '../lib/api';
 import { openTop } from '../lib/embedded';
 import { Section } from './ui';
+import '../styles/workspace.css'; // .plan-offers
 
 const money = (price) => {
   if (!price) return null;
